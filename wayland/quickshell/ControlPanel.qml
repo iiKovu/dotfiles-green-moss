@@ -13,6 +13,7 @@ Item {
         anchors { fill: parent; leftMargin: 24; rightMargin: 22; topMargin: 20; bottomMargin: 20 }
         spacing: 20
 
+        // Player
         MediaPanel {
             Layout.preferredWidth: 260
             Layout.fillHeight: true
@@ -20,6 +21,7 @@ Item {
 
         Rectangle { Layout.fillHeight: true; width: 1; color: Colors.hairline }
 
+        // Controls
         ColumnLayout {
             Layout.preferredWidth: 410
             Layout.maximumWidth: 410
@@ -47,7 +49,7 @@ Item {
             GridLayout {
                 Layout.fillWidth: true
                 Layout.topMargin: 2
-                columns: 2
+                columns: 3
                 columnSpacing: 10
 
                 component Toggle: Rectangle {
@@ -119,20 +121,21 @@ Item {
                     on: false
                     panel: "overview"
                 }
-                Toggle {
-                    icon: Icons.calendar; label: "Calendar"; idx: 2
-                    on: false
-                    panel: "calendar"
-                }
                 // Notch or island
                 Toggle {
-                    icon: "󰍜"; label: "Island"; idx: 3
+                    icon: "󰍜"; label: "Island"; idx: 2
                     on: Config.island
                     onActivated: Config.notchStyle = Config.island ? "notch" : "island"
                 }
             }
 
-            Item { Layout.fillHeight: true }
+            // Calendar
+            CalendarPanel {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                active: ShellState.panel === "control"
+                pad: 0
+            }
 
             // System panel
             RowLayout {
@@ -193,9 +196,11 @@ Item {
             }
         }
 
-        Rectangle { Layout.fillHeight: true; width: 1; color: Colors.hairline }
+        Rectangle { visible: ShellState.notifCount > 0; Layout.fillHeight: true; width: 1; color: Colors.hairline }
 
+        // Notifications
         ColumnLayout {
+            visible: ShellState.notifCount > 0
             Layout.fillWidth: true
             Layout.fillHeight: true
             spacing: 8

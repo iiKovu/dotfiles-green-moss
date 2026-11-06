@@ -5,7 +5,9 @@ import QtQuick.Layouts
 Item {
     id: root
 
-    readonly property bool active: ShellState.panel === "calendar"
+    property bool active: ShellState.panel === "calendar"
+    property int pad: 20
+    readonly property real cellW: (root.width - 2 * (root.pad > 0 ? root.pad + 1 : 0)) / 7
 
     readonly property string todayKey: Qt.formatDate(ShellState.now, "yyyy-MM-dd")
 
@@ -93,10 +95,10 @@ Item {
     ColumnLayout {
         anchors {
             fill: parent
-            leftMargin: 21
-            rightMargin: 21
-            topMargin: 20
-            bottomMargin: 16
+            leftMargin: root.pad > 0 ? root.pad + 1 : 0
+            rightMargin: root.pad > 0 ? root.pad + 1 : 0
+            topMargin: root.pad
+            bottomMargin: root.pad > 0 ? root.pad - 4 : 0
         }
         spacing: 0
 
@@ -239,7 +241,7 @@ Item {
             Repeater {
                 model: 7
                 Item {
-                    width: 44
+                    width: root.cellW
                     height: 18
                     Text {
                         anchors.centerIn: parent
@@ -269,7 +271,7 @@ Item {
                 Item {
                     id: cell
                     required property var modelData
-                    width: 44
+                    width: root.cellW
                     height: 32
 
                     // Today
