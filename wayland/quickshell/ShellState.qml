@@ -359,26 +359,7 @@ Singleton {
         sink.audio.muted = false;
         sink.audio.volume = Math.max(0, Math.min(1.4, pct / 100));
     }
-    function nudgeVolume(dir) {
-        if (!sink || !sink.audio) return;
-        sink.audio.muted = false;
-        sink.audio.volume = Math.max(0, Math.min(1.4, sink.audio.volume + dir * 0.02));
-    }
     function toggleMute() { if (sink && sink.audio) sink.audio.muted = !sink.audio.muted; }
-
-    property real wsAccum: 0
-    Timer { id: wsAccumReset; interval: 350; onTriggered: root.wsAccum = 0 }
-
-    function scrollWorkspace(dx) {
-        root.wsAccum += dx;
-        wsAccumReset.restart();
-        while (Math.abs(root.wsAccum) >= 120) {
-            const dir = root.wsAccum > 0 ? 1 : -1;
-            root.wsAccum -= dir * 120;
-            Hyprland.dispatch('hl.dsp.focus({ workspace = "e' + (dir > 0 ? "+1" : "-1") + '" })');
-            root.flash("ws");
-        }
-    }
 
     readonly property int activeWs: Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : 1
 

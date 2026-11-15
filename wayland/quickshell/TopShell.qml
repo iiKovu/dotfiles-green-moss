@@ -177,7 +177,6 @@ Scope {
                         iconColor: Colors.accent
                         hpad: 7
                         onClicked: ShellState.togglePanel("launcher")
-                        onScrolled: function (d) { ShellState.nudgeVolume(d); }
                     }
 
                     Item {
@@ -651,14 +650,6 @@ Scope {
                             if (m.button === Qt.RightButton && ShellState.player)
                                 ShellState.player.isPlaying ? ShellState.player.pause() : ShellState.player.play();
                             else ShellState.togglePanel("control");
-                        }
-                        onWheel: function (w) {
-                            const dx = w.angleDelta.x, dy = w.angleDelta.y;
-                            if (Math.abs(dx) > Math.abs(dy)) {
-                                if (!ShellState.open) ShellState.scrollWorkspace(dx);
-                                return;
-                            }
-                            if (dy !== 0) ShellState.nudgeVolume(dy > 0 ? 1 : -1);
                         }
                     }
 
