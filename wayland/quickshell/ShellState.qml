@@ -589,6 +589,15 @@ Singleton {
         const display = UPower.displayDevice;
         return (display && display.isPresent) ? display : null;
     }
+    readonly property var headsetDevice: {
+        const ds = UPower.devices ? UPower.devices.values : [];
+        for (let i = 0; i < ds.length; i++)
+            if (ds[i] && String(ds[i].nativePath).indexOf("blackctl") >= 0) return ds[i];
+        return null;
+    }
+    readonly property int headsetPercent: headsetDevice ? Math.round(headsetDevice.percentage * 100) : -1
+    readonly property bool headsetCharging: headsetDevice !== null
+        && headsetDevice.state === UPowerDeviceState.Charging
     readonly property real battHealth: batteryDevice && batteryDevice.ready
         && batteryDevice.healthSupported ? batteryDevice.healthPercentage : -1
     readonly property real battFullWh: batteryDevice && batteryDevice.ready

@@ -361,6 +361,17 @@ Scope {
                     }
 
                     BarItem {
+                        visible: ShellState.headsetDevice !== null
+                        icon: Icons.headset
+                        label: ShellState.headsetPercent + "%"
+                        iconColor: ShellState.headsetCharging ? Colors.accent : Colors.label
+                        onClicked: {
+                            const e = DesktopEntries.byId("blackctl");
+                            if (e) e.execute();
+                        }
+                    }
+
+                    BarItem {
                         id: trayToggle
                         property bool open: false
                         visible: Config.showTray && SystemTray.items.values.length > 0
