@@ -506,4 +506,12 @@ Item {
         origin: 1
         CalendarPanel { anchors.fill: parent }
     }
+
+    // Lights
+    NotchLayer {
+        anchors.fill: parent
+        active: root.mode === "lights"
+        origin: 1
+        LightsPanel { anchors.fill: parent }
+    }
 }

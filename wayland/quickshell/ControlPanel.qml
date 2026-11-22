@@ -112,20 +112,21 @@ Item {
                 }
 
                 Toggle {
-                    icon: ShellState.dnd ? "󰂛" : "󰂚"; label: "Do not disturb"; idx: 0
-                    on: ShellState.dnd
-                    onActivated: ShellState.dnd = !ShellState.dnd
-                }
-                Toggle {
-                    icon: Icons.grid; label: "Workspaces"; idx: 1
+                    icon: Icons.grid; label: "Workspaces"; idx: 0
                     on: false
                     panel: "overview"
                 }
                 // Notch or island
                 Toggle {
-                    icon: "󰍜"; label: "Island"; idx: 2
+                    icon: "󰍜"; label: "Island"; idx: 1
                     on: Config.island
                     onActivated: Config.notchStyle = Config.island ? "notch" : "island"
+                }
+                Toggle {
+                    readonly property bool any: ShellState.lights.high || ShellState.lights.low
+                    icon: any ? "󰌵" : "󰌶"; label: "Lights"; idx: 2
+                    on: false
+                    panel: "lights"
                 }
             }
 
@@ -143,6 +144,9 @@ Item {
                 Layout.topMargin: 10
                 spacing: 12
 
+                RowLayout {
+                Layout.fillWidth: true
+                spacing: 10
                 Rectangle {
                     id: performanceLink
                     Layout.fillWidth: true
@@ -191,6 +195,31 @@ Item {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: ShellState.togglePanel("system")
                     }
+                }
+                // Do Not Disturb
+                Rectangle {
+                    Layout.preferredWidth: 42
+                    Layout.preferredHeight: 42
+                    radius: 13
+                    color: ShellState.dnd ? Qt.rgba(Colors.accent.r, Colors.accent.g, Colors.accent.b, 0.42)
+                         : dndMa.containsMouse ? Colors.fill2 : Colors.fill3
+                    border.width: 1
+                    border.color: Colors.hairline
+                    Behavior on color { ColorAnimation { duration: Appearance.mQuick; easing.type: Easing.OutQuad } }
+                    Text {
+                        anchors.centerIn: parent
+                        text: ShellState.dnd ? Icons.bellOff : Icons.bell
+                        color: ShellState.dnd ? Colors.label : Colors.label3
+                        font.family: Appearance.font; font.pixelSize: Appearance.fsM
+                    }
+                    MouseArea {
+                        id: dndMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: ShellState.dnd = !ShellState.dnd
+                    }
+                }
                 }
 
             }
