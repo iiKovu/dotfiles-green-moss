@@ -357,6 +357,17 @@ Scope {
                         interactive: false
                     }
 
+                    // Battery
+                    BarItem {
+                        visible: Config.showBattery && ShellState.batt >= 0
+                        icon: ShellState.battIcon
+                        label: ShellState.batt + "%"
+                        iconColor: ShellState.ac ? Colors.ok
+                            : ShellState.batt < 15 ? Colors.crit
+                            : ShellState.batt < 30 ? Colors.warn : Colors.label
+                        interactive: false
+                    }
+
                     BarItem {
                         visible: ShellState.headsetDevice !== null
                         icon: Icons.headset

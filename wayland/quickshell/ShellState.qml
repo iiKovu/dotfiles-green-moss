@@ -120,7 +120,6 @@ Singleton {
 
     readonly property int idleW: Config.idleW
         + (Config.showDate ? 92 : 0)
-        + (Config.showBattery ? 64 : 0)
     readonly property var carasDePanel: ["launcher", "overview", "control", "system",
                                          "power", "calendar"]
     readonly property int notchGapDeCara: root.carasDePanel.indexOf(root.mode) >= 0 ? root.notchTopGap : 0
