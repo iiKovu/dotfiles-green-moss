@@ -83,8 +83,8 @@ Item {
     Behavior on width { NumberAnimation { duration: Appearance.mIn; easing.type: Easing.OutCubic } }
     Behavior on height { NumberAnimation { duration: Appearance.mIn; easing.type: Easing.OutCubic } }
 
-    property real lift: dragging ? 1.07 : (pressed ? 0.97 : 1)
-    Behavior on lift { SpringAnimation { spring: Appearance.sprTight; damping: Appearance.dmpTight; epsilon: Appearance.eppScale } }
+    property real lift: liftS.value
+    Spring { id: liftS; to: dragging ? 1.07 : (pressed ? 0.97 : 1); epsilon: Appearance.eppScale }
     scale: lift
     transformOrigin: Item.Center
 

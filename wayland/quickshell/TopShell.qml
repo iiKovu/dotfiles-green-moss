@@ -242,26 +242,23 @@ Scope {
                             id: worm
                             visible: false
                             property real target: 0
-                            property real lead: 0
-                            property real trail: 0
-                            onTargetChanged: { lead = target; trail = target; }
-                            Behavior on lead {
-                                SpringAnimation {
-                                    spring: Appearance.sprTight
-                                    damping: Appearance.dmpTight
-                                    epsilon: Appearance.eppPx
-                                }
+                            property real lead: leadS.value
+                            property real trail: trailS.value
+                            Spring {
+                                id: leadS
+                                to: worm.target
+                                spring: Appearance.sprTight
+                                damping: Appearance.dmpTight
+                                epsilon: Appearance.eppPx
                             }
 
-                            Behavior on trail {
-                                SequentialAnimation {
-                                    PauseAnimation { duration: Appearance.mStagger }
-                                    SpringAnimation {
-                                        spring: Appearance.sprSquash
-                                        damping: Appearance.dmpPanel
-                                        epsilon: Appearance.eppPx
-                                    }
-                                }
+                            Spring {
+                                id: trailS
+                                to: worm.target
+                                delay: Appearance.mStagger
+                                spring: Appearance.sprSquash
+                                damping: Appearance.dmpPanel
+                                epsilon: Appearance.eppPx
                             }
 
                             readonly property real stretch: Math.abs(lead - trail)
@@ -461,9 +458,13 @@ Scope {
                     readonly property real hiddenX: restRight - h * 0.62
                     readonly property real shownX: restRight + 8
 
-                    property real reveal: on ? 1 : 0
-                    Behavior on reveal {
-                        SpringAnimation { spring: Appearance.sprPanel; damping: Appearance.dmpPanel; epsilon: Appearance.eppScale }
+                    property real reveal: revealS.value
+                    Spring {
+                        id: revealS
+                        to: bubble.on ? 1 : 0
+                        spring: Appearance.sprPanel
+                        damping: Appearance.dmpPanel
+                        epsilon: Appearance.eppScale
                     }
 
                     readonly property bool wide: bubbleMa.containsMouse || ShellState.bubbleAlert
@@ -471,8 +472,8 @@ Scope {
                     x: hiddenX + (shownX - hiddenX) * reveal
                     y: notch.gap + (root.barH - notch.gap - h) / 2
                     height: h
-                    width: h + (wide ? label.implicitWidth + 16 : 0)
-                    Behavior on width { SpringAnimation { spring: Appearance.sprTight; damping: Appearance.dmpTight; epsilon: Appearance.eppPx } }
+                    width: widthS.value
+                    Spring { id: widthS; to: bubble.h + (bubble.wide ? label.implicitWidth + 16 : 0) }
 
                     opacity: reveal
                     scale: 0.55 + 0.45 * reveal
@@ -576,10 +577,10 @@ Scope {
                     x: (surface.width - width) / 2
                     y: notch.gap
 
-                    property real nw: win.faceW
-                    property real nh: win.faceH
-                    Behavior on nw { SpringAnimation { spring: Appearance.sprTight; damping: Appearance.dmpTight; epsilon: Appearance.eppPx } }
-                    Behavior on nh { SpringAnimation { spring: Appearance.sprLoose; damping: Appearance.dmpLoose; epsilon: Appearance.eppPx } }
+                    property real nw: nwS.value
+                    property real nh: nhS.value
+                    Spring { id: nwS; to: win.faceW }
+                    Spring { id: nhS; to: win.faceH; spring: Appearance.sprLoose; damping: Appearance.dmpLoose }
 
                     readonly property real fl: root.flare
                     readonly property real rb: Math.max(6, Math.min(root.roundMax, height - fl - 1))
