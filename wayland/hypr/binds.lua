@@ -90,7 +90,7 @@ bind("XF86AudioNext",        exec("playerctl -p spotify,%any next"),       { loc
 
 -- Window management
 
-bind("SUPER + SHIFT + r", exec("hyprctl reload"))
+bind("SUPER + SHIFT + r", exec("hyprctl reload; pkill -x quickshell; " .. scripts .. "/wayland/bar.sh"))
 bind("SUPER + w",         hl.dsp.window.close())
 bind("SUPER + SHIFT + w", hl.dsp.window.kill())
 

@@ -85,6 +85,10 @@ hl.config({
         vrr                     = 2, -- fullscreen only
     },
 
+    render = {
+        cm_auto_hdr = 0, -- no HDR switch on fullscreen
+    },
+
     cursor = {
         warp_on_change_workspace = 1, -- replaces move_pointer_on_key.sh; keyboard focus already warps
     },
@@ -120,7 +124,7 @@ hl.config({
     input = {
         kb_layout     = "us,latam",
         kb_model      = "pc105+inet",
-        kb_options    = "caps:escape,grp:alt_space_toggle",
+        kb_options    = "caps:swapescape,grp:alt_space_toggle",
         repeat_delay  = 400,
         repeat_rate   = 100,
         sensitivity   = -0.3,
