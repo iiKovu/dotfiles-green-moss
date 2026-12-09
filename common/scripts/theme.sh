@@ -36,6 +36,7 @@ if [[ -f $ini ]]; then
     gtk_set cursor-theme "$(gtk_get gtk-cursor-theme-name)"
     gtk_set cursor-size "$(gtk_get gtk-cursor-theme-size)"
     gtk_set font-hinting "$(gtk_get gtk-xft-hintstyle | sed 's/^hint//')"
+    [[ $(gtk_get gtk-application-prefer-dark-theme) == 1 ]] && gtk_set color-scheme prefer-dark || gtk_set color-scheme default
     rgba=$(gtk_get gtk-xft-rgba)
     case "$(gtk_get gtk-xft-antialias),$rgba" in
     0,*) gtk_set font-antialiasing none ;;

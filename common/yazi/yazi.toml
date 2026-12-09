@@ -119,6 +119,9 @@ quit_title = "{n} task{s} running, sure to quit? (y/N)"
 quit_origin = "top-center"
 quit_offset = [0, 2, 50, 3]
 
+[opener]
+open = [{ run = 'gio open "$@"', orphan = true, desc = "Open", for = "linux" }]
+
 [select]
 open_title = "Open with:"
 open_origin = "hovered"
