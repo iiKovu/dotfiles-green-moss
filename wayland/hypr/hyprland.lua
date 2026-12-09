@@ -177,6 +177,13 @@ hl.window_rule({
     no_dim      = true,
 })
 
+-- Craft apps scroll speed
+hl.window_rule({
+    name  = "craft-scroll",
+    match = { class = "^ai\\.storyteller\\..*" },
+    scroll_mouse = 1.3,
+})
+
 hl.window_rule({
     name  = "fix-xwayland-drags",
     match = { class = "^$", title = "^$", xwayland = true, float = true, fullscreen = false, pin = false },
