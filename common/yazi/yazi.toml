@@ -120,7 +120,12 @@ quit_origin = "top-center"
 quit_offset = [0, 2, 50, 3]
 
 [opener]
-open = [{ run = 'gio open "$@"', orphan = true, desc = "Open", for = "linux" }]
+gio = [{ run = "gio open %s", orphan = true, desc = "Open", for = "linux" }]
+
+[open]
+prepend_rules = [
+  { url = "*.{docx,xlsx,xlsm,xlsb,ods}", use = "gio" },
+]
 
 [select]
 open_title = "Open with:"
