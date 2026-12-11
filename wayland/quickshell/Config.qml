@@ -30,6 +30,8 @@ Singleton {
     readonly property bool showDate: false
     readonly property bool showBattery: false
     readonly property bool reserveSpace: true
+    // Workspaces per monitor
+    readonly property var wsRanges: ({ "DP-2": [1, 5], "DP-1": [6, 7], "HDMI-A-1": [8, 9] })
 
     // ───────── bar ─────────
     readonly property real scrimAlpha: 0.0  // veil under the bar (0 = transparent)

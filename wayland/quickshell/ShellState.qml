@@ -259,13 +259,12 @@ Singleton {
     // cell is the screen's usable area to scale. It is here and not in the
     // panel because the notch has to know how big it will be BEFORE the panel
     // exists — the shape morph starts on the same frame as the layer.
-    //
-    // 5x2 is not a pretty number: it is exactly the ten workspaces that
-    // hyprland.conf binds to Super+1..0. If one day there were twelve, this and
-    // the shortcuts have to change together or the map would lie.
-    readonly property int ovCols: 5
-    readonly property int ovRows: 2
-    readonly property int ovCount: ovCols * ovRows
+    // Only the focused monitor's workspaces (Config.wsRanges), at most 5 per row
+    readonly property var ovRange: Config.wsRanges[focusedMon] || [1, 10]
+    readonly property int ovFirst: ovRange[0]
+    readonly property int ovCount: ovRange[1] - ovRange[0] + 1
+    readonly property int ovCols: Math.min(ovCount, 5)
+    readonly property int ovRows: Math.ceil(ovCount / ovCols)
 
     // The scale. 0.14 comes from a real constraint: 5 cells + gaps + air have
     // to fit comfortably in 1920 px, and a cell below ~250 px wide no longer
@@ -294,9 +293,11 @@ Singleton {
         return Hyprland.focusedMonitor ? Hyprland.focusedMonitor.lastIpcObject : null;
     }
     // And if not even that, Quickshell's screen rather than a fixed number.
-    readonly property real ovMonW: (ovMon && ovMon.width) ? ovMon.width
+    // Rotated 90/270: swap width and height
+    readonly property bool ovRot: !!(ovMon && ovMon.transform % 2 === 1)
+    readonly property real ovMonW: (ovMon && ovMon.width) ? (ovRot ? ovMon.height : ovMon.width) / (ovMon.scale || 1)
         : (root.focusedScreen ? root.focusedScreen.width : 1920)
-    readonly property real ovMonH: (ovMon && ovMon.height) ? ovMon.height
+    readonly property real ovMonH: (ovMon && ovMon.height) ? (ovRot ? ovMon.width : ovMon.height) / (ovMon.scale || 1)
         : (root.focusedScreen ? root.focusedScreen.height : 1080)
     readonly property var ovRes: (ovMon && ovMon.reserved) ? ovMon.reserved : [0, bandH, 0, 0]
     readonly property real ovCellW: (ovMonW - ovRes[0] - ovRes[2]) * ovScale
@@ -594,6 +595,25 @@ Singleton {
         for (let i = 0; i < ss.length; i++)
             if (ss[i].name === root.focusedMon) return ss[i];
         return ss.length > 0 ? ss[0] : null;
+    }
+
+    // Wallpaper per monitor (hyprpaper)
+    property var monWalls: ({})
+    property var _walls: ({})
+    readonly property string ovWall: monWalls[focusedMon] || Colors.wallpaper
+    function refreshWalls() { wallProc.running = true; }
+    Process {
+        id: wallProc
+        command: ["hyprctl", "hyprpaper", "listactive"]
+        running: true
+        onStarted: root._walls = ({})
+        stdout: SplitParser {
+            onRead: function (line) {
+                const i = line.indexOf(": ");
+                if (i > 0) root._walls[line.slice(0, i).trim()] = "file://" + line.slice(i + 2).trim();
+            }
+        }
+        onExited: root.monWalls = root._walls
     }
 
     Process {
