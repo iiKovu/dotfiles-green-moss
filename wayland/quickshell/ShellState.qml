@@ -142,9 +142,11 @@ Singleton {
         : bandH
 
     // Overview
-    readonly property int ovCols: 5
-    readonly property int ovRows: 2
-    readonly property int ovCount: ovCols * ovRows
+    readonly property var ovRange: Config.wsRanges[focusedMon] || [1, 10]
+    readonly property int ovFirst: ovRange[0]
+    readonly property int ovCount: ovRange[1] - ovRange[0] + 1
+    readonly property int ovCols: Math.min(ovCount, 5)
+    readonly property int ovRows: Math.ceil(ovCount / ovCols)
 
     readonly property real ovScale: 0.14
     readonly property real ovGap: 6
@@ -158,9 +160,10 @@ Singleton {
             if (ms[i] && ms[i].name === root.focusedMon) return ms[i].lastIpcObject;
         return Hyprland.focusedMonitor ? Hyprland.focusedMonitor.lastIpcObject : null;
     }
-    readonly property real ovMonW: (ovMon && ovMon.width) ? ovMon.width
+    readonly property bool ovRot: !!(ovMon && ovMon.transform % 2 === 1)
+    readonly property real ovMonW: (ovMon && ovMon.width) ? (ovRot ? ovMon.height : ovMon.width) / (ovMon.scale || 1)
         : (root.focusedScreen ? root.focusedScreen.width : 1920)
-    readonly property real ovMonH: (ovMon && ovMon.height) ? ovMon.height
+    readonly property real ovMonH: (ovMon && ovMon.height) ? (ovRot ? ovMon.width : ovMon.height) / (ovMon.scale || 1)
         : (root.focusedScreen ? root.focusedScreen.height : 1080)
     readonly property var ovRes: (ovMon && ovMon.reserved) ? ovMon.reserved : [0, bandH, 0, 0]
     readonly property real ovCellW: (ovMonW - ovRes[0] - ovRes[2]) * ovScale
@@ -372,6 +375,25 @@ Singleton {
         for (let i = 0; i < ss.length; i++)
             if (ss[i].name === root.focusedMon) return ss[i];
         return ss.length > 0 ? ss[0] : null;
+    }
+
+    // Wallpapers
+    property var monWalls: ({})
+    property var _walls: ({})
+    readonly property string ovWall: monWalls[focusedMon] || Colors.wallpaper
+    function refreshWalls() { wallProc.running = true; }
+    Process {
+        id: wallProc
+        command: ["hyprctl", "hyprpaper", "listactive"]
+        running: true
+        onStarted: root._walls = ({})
+        stdout: SplitParser {
+            onRead: function (line) {
+                const i = line.indexOf(": ");
+                if (i > 0) root._walls[line.slice(0, i).trim()] = "file://" + line.slice(i + 2).trim();
+            }
+        }
+        onExited: root.monWalls = root._walls
     }
 
     Process {

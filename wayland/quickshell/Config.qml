@@ -23,6 +23,7 @@ Singleton {
     readonly property bool showDate: false
     readonly property bool showBattery: false
     readonly property bool reserveSpace: true
+    readonly property var wsRanges: ({ "DP-2": [1, 5], "DP-1": [6, 7], "HDMI-A-1": [8, 9] })
 
     // Bar
     readonly property real scrimAlpha: 0.0

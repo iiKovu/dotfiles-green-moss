@@ -19,5 +19,7 @@ function gitdotfiles --description 'Pull, commit, and push dotfile updates'
         return 1
     end
 
+    ~/Documents/scripts/common/sync-repos.sh
+
     echo "Successfully synced dotfiles!"
 end

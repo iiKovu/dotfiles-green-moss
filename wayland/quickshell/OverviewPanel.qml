@@ -12,6 +12,8 @@ Item {
     readonly property int cols: ShellState.ovCols
     readonly property int rows: ShellState.ovRows
     readonly property int cells: ShellState.ovCount
+    readonly property int first: ShellState.ovFirst
+    readonly property int last: first + cells - 1
     readonly property real cellW: ShellState.ovCellW
     readonly property real cellH: ShellState.ovCellH
     readonly property real gap: ShellState.ovGap
@@ -35,19 +37,20 @@ Item {
     function winSelector(addr) { return '"address:' + addr + '"'; }
 
     readonly property var wins: [...Hyprland.toplevels.values].filter(t =>
-        t.workspace && t.workspace.id >= 1 && t.workspace.id <= root.cells && t.wayland)
+        t.workspace && t.workspace.id >= root.first && t.workspace.id <= root.last && t.wayland)
 
     ScriptModel { id: winModel; values: root.wins }
 
-    function wsX(ws) { return ((ws - 1) % root.cols) * (root.cellW + root.gap); }
-    function wsY(ws) { return Math.floor((ws - 1) / root.cols) * (root.cellH + root.gap); }
+    function wsX(ws) { return ((ws - root.first) % root.cols) * (root.cellW + root.gap); }
+    function wsY(ws) { return Math.floor((ws - root.first) / root.cols) * (root.cellH + root.gap); }
     function wsAt(px, py) {
         const c = Math.floor(px / (root.cellW + root.gap));
         const r = Math.floor(py / (root.cellH + root.gap));
         if (c < 0 || c >= root.cols || r < 0 || r >= root.rows) return -1;
         if (px - c * (root.cellW + root.gap) > root.cellW) return -1;
         if (py - r * (root.cellH + root.gap) > root.cellH) return -1;
-        return r * root.cols + c + 1;
+        const ws = root.first + r * root.cols + c;
+        return ws <= root.last ? ws : -1;
     }
 
     property int pendingWs: -1
@@ -107,6 +110,7 @@ Item {
         clearHover();
         if (!root.active) return;
         Hyprland.refreshToplevels();
+        ShellState.refreshWalls();
         root.selWs = root.activeWs;
         keys.forceActiveFocus();
         refocus.restart();
@@ -124,15 +128,15 @@ Item {
         anchors.fill: parent
         focus: true
         Keys.onEscapePressed: ShellState.closePanel()
-        Keys.onLeftPressed: if ((root.selWs - 1) % root.cols !== 0) root.selWs--
-        Keys.onRightPressed: if (root.selWs % root.cols !== 0) root.selWs++
-        Keys.onUpPressed: if (root.selWs > root.cols) root.selWs -= root.cols
-        Keys.onDownPressed: if (root.selWs <= root.cells - root.cols) root.selWs += root.cols
+        Keys.onLeftPressed: if ((root.selWs - root.first) % root.cols !== 0) root.selWs--
+        Keys.onRightPressed: if ((root.selWs - root.first) % root.cols !== root.cols - 1 && root.selWs < root.last) root.selWs++
+        Keys.onUpPressed: if (root.selWs - root.cols >= root.first) root.selWs -= root.cols
+        Keys.onDownPressed: if (root.selWs + root.cols <= root.last) root.selWs += root.cols
         Keys.onReturnPressed: root.goTo(root.selWs)
         Keys.onEnterPressed: root.goTo(root.selWs)
         Keys.onPressed: function (e) {
             if (e.key >= Qt.Key_1 && e.key <= Qt.Key_9) { root.goTo(e.key - Qt.Key_0); e.accepted = true; }
-            else if (e.key === Qt.Key_0) { root.goTo(root.cells); e.accepted = true; }
+            else if (e.key === Qt.Key_0) { root.goTo(root.last); e.accepted = true; }
         }
     }
 
@@ -150,7 +154,7 @@ Item {
             ClippingRectangle {
                 id: cell
                 required property int index
-                readonly property int ws: index + 1
+                readonly property int ws: root.first + index
                 readonly property int col: index % root.cols
                 readonly property int row: Math.floor(index / root.cols)
                 readonly property bool atL: col === 0
@@ -175,7 +179,7 @@ Item {
 
                 Image {
                     anchors.fill: parent
-                    source: Colors.wallpaper
+                    source: ShellState.ovWall
                     fillMode: Image.PreserveAspectCrop
                     sourceSize.width: Math.round(root.cellW)
                     sourceSize.height: Math.round(root.cellH)
@@ -237,10 +241,10 @@ Item {
                 cellW: root.cellW; cellH: root.cellH
                 offX: root.wsX(ws); offY: root.wsY(ws)
                 radOut: root.radOut; radIn: root.radIn
-                atL: (ws - 1) % root.cols === 0
-                atR: (ws - 1) % root.cols === root.cols - 1
-                atT: ws <= root.cols
-                atB: ws > root.cells - root.cols
+                atL: (ws - root.first) % root.cols === 0
+                atR: (ws - root.first) % root.cols === root.cols - 1
+                atT: ws - root.first < root.cols
+                atB: ws - root.first >= (root.rows - 1) * root.cols
 
                 live: root.active
                 dragging: root.dragAddr === addr
