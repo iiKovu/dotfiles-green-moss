@@ -10,9 +10,11 @@ vim.opt.number = true
 vim.opt.signcolumn = "yes"
 vim.opt.undofile = true
 vim.opt.scrolloff = 10
+vim.opt.scrolloffpad = 0
 vim.opt.splitright = true
 vim.opt.splitbelow = true
 vim.opt.updatetime = 250
 vim.opt.confirm = true
 vim.opt.winborder = "rounded"
 vim.opt.sessionoptions:append("localoptions")
+vim.opt.switchbuf = "useopen"

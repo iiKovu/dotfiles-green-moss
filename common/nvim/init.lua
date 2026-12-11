@@ -55,7 +55,7 @@ local lsp_group = vim.api.nvim_create_augroup("user_lsp_mappings", { clear = tru
 vim.api.nvim_create_autocmd("LspAttach", {
 	group = lsp_group,
 	callback = function(event)
-		local buffer_opts = { buffer = event.buf }
+		local buffer_opts = { buf = event.buf }
 		map("n", "gd", vim.lsp.buf.definition, "Go to definition", buffer_opts)
 		map("n", "gD", vim.lsp.buf.declaration, "Go to declaration", buffer_opts)
 		map("n", "<leader>ca", vim.lsp.buf.code_action, "Code action", buffer_opts)
@@ -90,16 +90,23 @@ vim.diagnostic.config({
 		prefix = "●",
 		source = "if_many",
 	},
+	jump = {
+		on_jump = function(diagnostic)
+			if diagnostic then
+				vim.diagnostic.open_float({ scope = "cursor", focus = false })
+			end
+		end,
+	},
 })
 
 -- Diagnostics mappings
 map("n", "<leader>dd", vim.diagnostic.open_float, "Show line diagnostics")
 map("n", "<leader>dq", vim.diagnostic.setloclist, "Diagnostics to location list")
 map("n", "<leader>dn", function()
-	vim.diagnostic.jump({ count = 1, float = true })
+	vim.diagnostic.jump({ count = 1 })
 end, "Next diagnostic")
 map("n", "<leader>dp", function()
-	vim.diagnostic.jump({ count = -1, float = true })
+	vim.diagnostic.jump({ count = -1 })
 end, "Previous diagnostic")
 map("n", "<leader>de", function()
 	vim.diagnostic.setloclist({ severity = vim.diagnostic.severity.ERROR })
@@ -119,7 +126,7 @@ map("n", "<C-l>", "<C-w>l", "Focus right window")
 
 -- Plugin toggles
 map("n", "<C-n>", "<cmd>Neotree filesystem reveal left<cr>", "Reveal file tree")
-map("n", "<leader>md", "<cmd>RenderMarkdown toggle<cr>", "Toggle rendered Markdown")
+map("n", "<leader>md", "<cmd>Markview toggle<cr>", "Toggle rendered Markdown")
 map("n", "<leader>tc", "<cmd>ColorizerToggle<cr>", "Toggle colorizer")
 map("n", "<leader>tt", "<cmd>FloatermToggle<cr>", "Toggle floating terminal")
 map("n", "<leader>ta", function()
@@ -153,7 +160,7 @@ end
 vim.api.nvim_create_autocmd("FileType", {
 	pattern = "dbout",
 	callback = function()
-		map("n", "<leader>dl", toggle_db_layout, "Toggle database result layout", { buffer = true })
+		map("n", "<leader>dl", toggle_db_layout, "Toggle database result layout", { buf = 0 })
 	end,
 })
 
