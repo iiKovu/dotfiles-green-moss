@@ -20,5 +20,5 @@ done
 
 # Same monitors as x11/wallpaper.sh, under their DRM names
 hyprctl hyprpaper wallpaper "DP-2, $WALLPAPER_CENTER, contain"
-hyprctl hyprpaper wallpaper "DP-1, $WALLPAPER_LEFT, contain"
+hyprctl hyprpaper wallpaper "DP-1, $WALLPAPER_LEFT, cover"
 hyprctl hyprpaper wallpaper "HDMI-A-1, $WALLPAPER_UP, cover"
