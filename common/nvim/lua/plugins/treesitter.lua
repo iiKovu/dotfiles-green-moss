@@ -16,6 +16,7 @@ return {
 			"toml",
 			"markdown",
 			"markdown_inline",
+			"latex",
 			"html",
 			"css",
 			"javascript",
@@ -33,7 +34,7 @@ return {
 				end
 				local lang = vim.treesitter.language.get_lang(vim.bo[args.buf].filetype)
 				if lang and vim.treesitter.query.get(lang, "indents") then
-					vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+					vim.bo[args.buf].indentexpr = require("nvim-treesitter").indentexpr
 				end
 			end,
 		})

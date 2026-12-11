@@ -6,7 +6,7 @@ return {
 			local gs = require("gitsigns")
 			local map = vim.keymap.set
 			local function opts(desc)
-				return { buffer = bufnr, silent = true, desc = desc }
+				return { buf = bufnr, silent = true, desc = desc }
 			end
 
 			map("n", "<leader>gn", function()
