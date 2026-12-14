@@ -12,7 +12,7 @@ end
 # gpg-agent's ssh socket has a hashed path, so it can't be a static
 # /etc/environment value. Graphical sessions inherit it from xinitrc; for
 # TTY/non-graphical fish, compute it here.
-if not set -q SSH_AUTH_SOCK
+if not set -q SSH_AUTH_SOCK; and command -q gpgconf
     set -l agent_sock (gpgconf --list-dirs agent-ssh-socket 2>/dev/null)
     test -n "$agent_sock"; and set -gx SSH_AUTH_SOCK "$agent_sock"
 end
