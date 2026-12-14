@@ -36,15 +36,15 @@ map("n", "<A-k>", "<cmd>m .-2<cr>==", "Move line up")
 map("v", "<A-j>", ":m '>+1<cr>gv=gv", "Move selection down")
 map("v", "<A-k>", ":m '<-2<cr>gv=gv", "Move selection up")
 
--- Find (Telescope)
-map("n", "<leader>ff", "<cmd>Telescope find_files<cr>", "Find files")
-map("n", "<leader>fg", "<cmd>Telescope live_grep<cr>", "Search text")
-map("n", "<leader>fb", "<cmd>Telescope buffers<cr>", "Find buffers")
-map("n", "<leader>fh", "<cmd>Telescope help_tags<cr>", "Search help")
-map("n", "<leader>fr", "<cmd>Telescope oldfiles<cr>", "Find recent files")
-map("n", "<leader>fw", "<cmd>Telescope grep_string<cr>", "Search word under cursor")
-map("n", "<leader>fk", "<cmd>Telescope keymaps<cr>", "Search keymaps")
-map("n", "<leader>fl", "<cmd>Telescope resume<cr>", "Resume last search")
+-- Find (Snacks picker)
+map("n", "<leader>ff", function() Snacks.picker.files() end, "Find files")
+map("n", "<leader>fg", function() Snacks.picker.grep() end, "Search text")
+map("n", "<leader>fb", function() Snacks.picker.buffers() end, "Find buffers")
+map("n", "<leader>fh", function() Snacks.picker.help() end, "Search help")
+map("n", "<leader>fr", function() Snacks.picker.recent() end, "Find recent files")
+map("n", "<leader>fw", function() Snacks.picker.grep_word() end, "Search word under cursor")
+map("n", "<leader>fk", function() Snacks.picker.keymaps() end, "Search keymaps")
+map("n", "<leader>fl", function() Snacks.picker.resume() end, "Resume last search")
 
 -- Sessions
 map("n", "<leader>ss", "<cmd>AutoSession search<cr>", "Search sessions")
@@ -60,8 +60,8 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		map("n", "gD", vim.lsp.buf.declaration, "Go to declaration", buffer_opts)
 		map("n", "<leader>ca", vim.lsp.buf.code_action, "Code action", buffer_opts)
 		map("n", "<leader>cr", vim.lsp.buf.rename, "Rename symbol", buffer_opts)
-		map("n", "<leader>cs", "<cmd>Telescope lsp_document_symbols<cr>", "Document symbols", buffer_opts)
-		map("n", "<leader>cS", "<cmd>Telescope lsp_workspace_symbols<cr>", "Workspace symbols", buffer_opts)
+		map("n", "<leader>cs", function() Snacks.picker.lsp_symbols() end, "Document symbols", buffer_opts)
+		map("n", "<leader>cS", function() Snacks.picker.lsp_workspace_symbols() end, "Workspace symbols", buffer_opts)
 	end,
 })
 
@@ -111,7 +111,7 @@ end, "Previous diagnostic")
 map("n", "<leader>de", function()
 	vim.diagnostic.setloclist({ severity = vim.diagnostic.severity.ERROR })
 end, "Errors to location list")
-map("n", "<leader>dw", "<cmd>Telescope diagnostics<cr>", "Search workspace diagnostics")
+map("n", "<leader>dw", function() Snacks.picker.diagnostics() end, "Search workspace diagnostics")
 
 -- Buffers
 map("n", "<S-l>", "<cmd>bn<cr>", "Next buffer")
@@ -125,10 +125,10 @@ map("n", "<C-k>", "<C-w>k", "Focus upper window")
 map("n", "<C-l>", "<C-w>l", "Focus right window")
 
 -- Plugin toggles
-map("n", "<C-n>", "<cmd>Neotree filesystem reveal left<cr>", "Reveal file tree")
+map("n", "<C-n>", function() Snacks.explorer.reveal() end, "Reveal file tree")
 map("n", "<leader>md", "<cmd>Markview toggle<cr>", "Toggle rendered Markdown")
 map("n", "<leader>tc", "<cmd>ColorizerToggle<cr>", "Toggle colorizer")
-map("n", "<leader>tt", "<cmd>FloatermToggle<cr>", "Toggle floating terminal")
+map("n", "<leader>tt", function() Snacks.terminal.toggle() end, "Toggle floating terminal")
 map("n", "<leader>ta", function()
 	vim.b.completion_autoshow = vim.b.completion_autoshow == false
 	vim.notify("Completion auto-popup " .. (vim.b.completion_autoshow and "enabled" or "disabled"), vim.log.levels.INFO)
