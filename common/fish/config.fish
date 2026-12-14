@@ -9,9 +9,6 @@ if not contains -- $__fish_config_dir/user/functions $fish_function_path
     set -p fish_function_path $__fish_config_dir/user/functions
 end
 
-# gpg-agent's ssh socket has a hashed path, so it can't be a static
-# /etc/environment value. Graphical sessions inherit it from xinitrc; for
-# TTY/non-graphical fish, compute it here.
 if not set -q SSH_AUTH_SOCK; and command -q gpgconf
     set -l agent_sock (gpgconf --list-dirs agent-ssh-socket 2>/dev/null)
     test -n "$agent_sock"; and set -gx SSH_AUTH_SOCK "$agent_sock"
@@ -28,7 +25,6 @@ if status is-interactive
         zoxide init --cmd cd fish | source
     end
 
-    # Load my aliases / prompt overrides / fzf bindings
     for f in $__fish_config_dir/user/conf.d/*.fish
         source $f
     end
