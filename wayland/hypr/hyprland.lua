@@ -32,6 +32,7 @@ local session_vars = "SSH_AUTH_SOCK XDG_SESSION_TYPE XDG_SESSION_DESKTOP"
 hl.on("hyprland.start", function()
     hl.exec_cmd("dbus-update-activation-environment --systemd " .. session_vars
         .. "; systemctl --user start hyprland-session.target")
+    hl.exec_cmd("gpg-connect-agent /bye") -- gpg/ssh agent
 
     hl.exec_cmd("hyprpaper")
     hl.exec_cmd(scripts .. "/wayland/wallpaper.sh")
