@@ -783,6 +783,7 @@ Singleton {
     // Notifications
     property bool dnd: false
     property var lastNotif: null
+    property int notifBurst: 0
 
     NotificationServer {
         id: notifServer
@@ -795,6 +796,7 @@ Singleton {
 
         onNotification: function (n) {
             n.tracked = true;
+            root.notifBurst = root.activity === "notif" ? root.notifBurst + 1 : 1;
             root.lastNotif = n;
             Qt.callLater(root.trimNotifs);
             if (!root.dnd) root.flash("notif", root.notifFlashMs(n));

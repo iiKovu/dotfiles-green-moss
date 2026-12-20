@@ -342,7 +342,7 @@ Item {
                                 Layout.alignment: Qt.AlignTop
                                 source: nrow.modelData.image && nrow.modelData.image.length > 0
                                     ? nrow.modelData.image
-                                    : Quickshell.iconPath(nrow.modelData.appIcon, "dialog-information")
+                                    : Quickshell.iconPath(nrow.modelData.appIcon, "preferences-system-notifications")
                                 sourceSize.width: 22; sourceSize.height: 22
                                 fillMode: Image.PreserveAspectFit
                             }
@@ -353,7 +353,7 @@ Item {
                                 spacing: 2
                                 Text {
                                     Layout.fillWidth: true
-                                    text: nrow.modelData.appName || ""
+                                    text: nrow.modelData.appName !== "notify-send" ? (nrow.modelData.appName || "") : ""
                                     color: nrow.modelData.urgency === NotificationUrgency.Critical ? Colors.crit : Colors.label3
                                     elide: Text.ElideRight
                                     font.family: Appearance.fontUI; font.pixelSize: Appearance.fsXXS

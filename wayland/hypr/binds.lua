@@ -75,9 +75,9 @@ bind("SUPER + v",             exec("cliphist list | rofi -dmenu -p clipboard | c
 -- X11-only, kept in sxhkd: SUPER + p Misa assistant (bspc), CTRL + ALT + i fastclick (xdotool)
 
 -- Screenshots
-bind("SHIFT + Print", exec("grim \"" .. shots .. "/Fullscreen/$(date +%F_%H-%M-%S)_fullscreen.png\" && notify-send 'Screenshot Taken' 'Fullscreen'"))
-bind("SUPER + SHIFT + s", exec("g=$(slurp) && grim -g \"$g\" - | wl-copy --type image/png && notify-send 'Screenshot Taken' 'Area Selection'"))
-bind("SUPER + SHIFT + a", exec("g=$(slurp) && sleep 1 && grim -g \"$g\" - | wl-copy --type image/png && notify-send 'Screenshot Taken' 'Area Selection with Timer'"))
+bind("SHIFT + Print", exec("grim \"" .. shots .. "/Fullscreen/$(date +%F_%H-%M-%S)_fullscreen.png\" && notify-send -a Screenshot -i accessories-screenshot 'Screenshot Taken' 'Fullscreen'"))
+bind("SUPER + SHIFT + s", exec("g=$(slurp) && grim -g \"$g\" - | wl-copy --type image/png && notify-send -a Screenshot -i accessories-screenshot 'Screenshot Taken' 'Area Selection'"))
+bind("SUPER + SHIFT + a", exec("g=$(slurp) && sleep 1 && grim -g \"$g\" - | wl-copy --type image/png && notify-send -a Screenshot -i accessories-screenshot 'Screenshot Taken' 'Area Selection with Timer'"))
 bind("SUPER + SHIFT + v", exec(scripts .. "/wayland/screenshot-shadow.sh"))
 
 -- Media

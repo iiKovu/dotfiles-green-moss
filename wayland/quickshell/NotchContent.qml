@@ -376,7 +376,7 @@ Item {
                     const n = notifLayer.n;
                     if (!n) return "";
                     return (n.image && n.image.length > 0) ? n.image
-                        : Quickshell.iconPath(n.appIcon, "dialog-information");
+                        : Quickshell.iconPath(n.appIcon, "preferences-system-notifications");
                 }
                 sourceSize.width: 34; sourceSize.height: 34
                 fillMode: Image.PreserveAspectFit
@@ -402,9 +402,26 @@ Item {
                 }
             }
 
+            // Counter
+            Rectangle {
+                Layout.alignment: Qt.AlignVCenter
+                visible: ShellState.notifBurst > 1
+                implicitWidth: Math.max(height, burstText.implicitWidth + 12)
+                implicitHeight: 18
+                radius: height / 2
+                color: Qt.rgba(Colors.accent.r, Colors.accent.g, Colors.accent.b, 0.22)
+                Text {
+                    id: burstText
+                    anchors.centerIn: parent
+                    text: ShellState.notifBurst
+                    color: Colors.accentInk
+                    font.family: Appearance.fontUI; font.pixelSize: Appearance.fsXXS; font.weight: Font.DemiBold
+                }
+            }
+
             Text {
                 Layout.alignment: Qt.AlignVCenter
-                text: notifLayer.n ? (notifLayer.n.appName || "") : ""
+                text: notifLayer.n && notifLayer.n.appName !== "notify-send" ? (notifLayer.n.appName || "") : ""
                 color: Colors.accentInk
                 font.family: Appearance.fontUI; font.pixelSize: Appearance.fsXXS; font.weight: Font.Medium
             }

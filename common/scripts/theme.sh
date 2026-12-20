@@ -22,7 +22,7 @@ ln -sfn "$1" "$themes/current"
 gtk="${XDG_DATA_HOME:-$HOME/.local/share}/themes"
 [[ -d "$gtk/$GTK_NAME" ]] && target="$gtk/$GTK_NAME" || target="/usr/share/themes/$GTK_NAME"
 [[ -d $target ]] && ln -sfn "$target" "$gtk/Orchis-Preset" ||
-    notify-send -u critical "Theme" "No GTK theme $GTK_NAME (build-gtk-theme.sh $1)"
+    notify-send -a Theme -i colors -u critical "Theme" "No GTK theme $GTK_NAME (build-gtk-theme.sh $1)"
 
 # GTK reads settings.ini on X11 but gsettings on Wayland: mirror settings.ini so both match
 # (gtk-4.0/settings.ini is a symlink to it)
@@ -59,4 +59,5 @@ fi
 pkill -USR1 -x kitty
 pgrep -x dunst >/dev/null && dunstctl reload
 wait
-notify-send "Theme" "$1"
+pgrep -x zen-bin >/dev/null && msg="Restart Zen to apply" || msg=""
+notify-send -a Theme -i colors "$1" "$msg"

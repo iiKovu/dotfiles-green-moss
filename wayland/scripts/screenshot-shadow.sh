@@ -11,4 +11,4 @@ geometry=$(hyprctl -j clients |
 
 grim -g "$geometry" - |
     magick - \( +clone -background black -shadow 80x3+5+5 \) +swap -background none -layers merge +repage "$file" &&
-    notify-send 'Screenshot Taken' 'Shadow Window' -i "$file"
+    notify-send -a Screenshot 'Screenshot Taken' 'Shadow Window' -i "$file"
