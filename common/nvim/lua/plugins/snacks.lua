@@ -94,7 +94,7 @@ return {
 
 		-- Floating terminal
 		terminal = {
-			win = { position = "float" },
+			win = { position = "float", width = 0.8, height = 0.8 },
 		},
 
 		-- Images (float at cursor, local files only)
