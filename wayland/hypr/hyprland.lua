@@ -1,5 +1,4 @@
--- Hyprland session, ported from bspwmrc. Keybinds live in binds.lua.
--- Static env comes from /etc/environment (pam_env); only dynamic vars are set here.
+-- Hyprland session
 
 local preset = require("preset")
 local machine = require("machine")
@@ -22,19 +21,17 @@ end
 ---- AUTOSTART ----
 -------------------
 
--- Hyprland imports (and unsets on exit) WAYLAND_DISPLAY, DISPLAY, HYPRLAND_INSTANCE_SIGNATURE
--- and XDG_CURRENT_DESKTOP itself; systemd reads /etc/environment via environment.d.
--- SSH_AUTH_SOCK comes from config.fish (Ly runs `fish --login` before the session).
+-- Session env
 local session_vars = "SSH_AUTH_SOCK XDG_SESSION_TYPE XDG_SESSION_DESKTOP"
 
 hl.on("hyprland.start", function()
     hl.exec_cmd("dbus-update-activation-environment --systemd " .. session_vars
         .. "; systemctl --user start hyprland-session.target")
-    hl.exec_cmd("gpg-connect-agent /bye") -- gpg/ssh agent
+    hl.exec_cmd("gpg-connect-agent /bye")
 
     hl.exec_cmd("hyprpaper")
     hl.exec_cmd(scripts .. "/wayland/wallpaper.sh")
-    hl.exec_cmd(scripts .. "/wayland/bar.sh") -- the Quickshell notch (bar + notifications)
+    hl.exec_cmd(scripts .. "/wayland/bar.sh")
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
     hl.exec_cmd("pgrep -x udiskie >/dev/null || udiskie --smart-tray")
@@ -42,7 +39,7 @@ hl.on("hyprland.start", function()
     for _, cmd in ipairs(machine.autostart) do hl.exec_cmd(cmd) end
 end)
 
--- Blocking, so it finishes before Hyprland exits; the user manager outlives the session
+-- Shutdown
 hl.on("hyprland.shutdown", function()
     os.execute("systemctl --user stop hyprland-session.target; "
         .. "systemctl --user unset-environment XDG_SESSION_TYPE XDG_SESSION_DESKTOP")
@@ -74,41 +71,40 @@ hl.config({
     animations = { enabled = true },
 
     dwindle = {
-        preserve_split = true, -- needed for togglesplit / preselect
-        force_split    = 2,    -- new windows go right/down, not toward the cursor (bspwm's default)
+        preserve_split = true,
+        force_split    = 2,
     },
 
     misc = {
         force_default_wallpaper = 0,
         disable_hyprland_logo   = true,
-        vrr                     = 2, -- fullscreen only
+        vrr                     = 2,
     },
 
     render = {
-        cm_auto_hdr = 0, -- no HDR switch on fullscreen
+        cm_auto_hdr = 0,
     },
 
     cursor = {
-        warp_on_change_workspace = 1, -- replaces move_pointer_on_key.sh; keyboard focus already warps
+        warp_on_change_workspace = 1,
     },
 })
 
--- Ported from picom.conf's animations (same curves and durations).
--- Speeds are in 100ms units; anything not listed inherits "global".
+-- Animations
 hl.curve("overshoot", { type = "bezier", points = { {0.34, 1.36}, {0.64, 1} } })
 hl.curve("easeOut",   { type = "bezier", points = { {0.22, 1},    {0.36, 1} } })
 hl.curve("easeIn",    { type = "bezier", points = { {0.55, 0},    {1, 0.45} } })
 hl.animation({ leaf = "global",        enabled = true, speed = 3,   bezier = "easeOut" })
--- Open: zoom out of the centre from 50% with overshoot; close: back into the centre
+-- Open and close
 hl.animation({ leaf = "windowsIn",     enabled = true, speed = 3.2, bezier = "overshoot", style = "popin 50%" })
 hl.animation({ leaf = "windowsOut",    enabled = true, speed = 1.8, bezier = "easeIn",    style = "popin 60%" })
 hl.animation({ leaf = "windowsMove",   enabled = true, speed = 2.8, bezier = "easeOut" })
 hl.animation({ leaf = "fadeIn",        enabled = true, speed = 1.8, bezier = "easeOut" })
 hl.animation({ leaf = "fadeOut",       enabled = true, speed = 1.8, bezier = "easeIn" })
--- Workspace switch: spring fade
+-- Workspace switch
 hl.curve("pop", { type = "spring", mass = 1, stiffness = 238.1191, dampening = 20 })
 hl.animation({ leaf = "workspaces",    enabled = true, speed = 2,   spring = "pop",     style = "fade" })
--- Layers (rofi, notifications): quick appear from 96%
+-- Layers
 hl.animation({ leaf = "layersIn",      enabled = true, speed = 2,   bezier = "easeOut", style = "popin 96%" })
 hl.animation({ leaf = "layersOut",     enabled = true, speed = 1.2, bezier = "easeIn",  style = "popin 97%" })
 hl.animation({ leaf = "fadeLayersIn",  enabled = true, speed = 2,   bezier = "easeOut" })
@@ -118,7 +114,6 @@ hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.2, bezier = "ea
 ---- INPUT ----
 ---------------
 
--- Mirrors /etc/X11/xorg.conf.d/00-keyboard.conf and 90-libinput.conf
 hl.config({
     input = {
         kb_layout     = "us,latam",
@@ -155,7 +150,7 @@ hl.window_rule({
     center = true,
 })
 
--- Preselection target (binds.lua tags it), like bspwm's presel feedback
+-- Preselection target
 hl.window_rule({
     name  = "presel",
     match = { tag = "presel" },
@@ -199,9 +194,9 @@ hl.window_rule({
 
 require("binds")
 
--- While rofi is open, switch to an empty submap so its own Super+hjkl binds reach it
+-- Rofi keys
 hl.define_submap("rofi", function()
-    hl.bind("F24", hl.dsp.no_op()) -- an empty submap isn't registered
+    hl.bind("F24", hl.dsp.no_op())
 end)
 hl.on("layer.opened", function(layer)
     if layer and layer.namespace == "rofi" then hl.dispatch(hl.dsp.submap("rofi")) end
