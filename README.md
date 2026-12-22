@@ -15,25 +15,19 @@
 
 ## Included
 
-Files are grouped by session: `common/` works in any session, `x11/` is the
-bspwm session, `wayland/` the Hyprland one.
+`common/` works in any session, `wayland/` is the Hyprland one.
 
 - `common/`
   - `rofi` - Launcher and power menu (with a theme picker)
   - `kitty` - Terminal
-  - `dunst` - Notifications on bspwm (the notch handles them on Hyprland)
+  - `dunst` - Fallback notifications (the notch handles them)
   - `fish` - Shell, tide prompt and functions
   - `nvim` - Neovim (lazy.nvim, noirbuddy)
   - `yazi` - File manager
   - `themes/green_moss` - This preset's colors and wallpapers; `themes/current` points at it
   - `scripts` - `theme.sh` (switch presets), `build-gtk-theme.sh` (recolored Orchis GTK theme)
-- `x11/`
-  - `bspwm` / `sxhkd` - Window manager and keybindings
-  - `polybar` - Status bar
-  - `picom` - Compositor (v13 animations)
-  - `scripts` - `wallpaper.sh`, `restartpicom.sh`
 - `wayland/`
-  - `hypr` - Hyprland (Lua config) and keybindings
+  - `hypr` - Hyprland (Lua config), keybindings, idle and lock
   - `quickshell` - The notch: clock, now playing, volume, notifications,
     Control Centre, calendar, system stats, workspace map and launcher actions
   - `scripts` - `wallpaper.sh`, `bar.sh` (starts the notch)
@@ -46,7 +40,7 @@ bspwm session, `wayland/` the Hyprland one.
 | `Super + R` | Launcher actions (`>` actions, `@` windows, `#` clipboard, sums, timers) |
 | `Super + Tab` | Workspace map |
 | `Super + D` → Island | Notch / island |
-| `Super + H/J/K/L` | In the launcher: switch mode / move |
+| `Ctrl + J/K` | Move in the launcher |
 
 ## Installation
 
