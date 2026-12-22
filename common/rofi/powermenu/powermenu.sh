@@ -8,6 +8,7 @@ theme_file='powermenu-config'
 shutdown=''
 reboot=''
 suspend=''
+lock=''
 logout=''
 theme=''
 
@@ -21,7 +22,7 @@ rofi_cmd() {
 
 # Pass variables to rofi dmenu
 run_rofi() {
-	printf '%s\n' "$shutdown" "$reboot" "$suspend" "$logout" "$theme" | rofi_cmd
+	printf '%s\n' "$shutdown" "$reboot" "$suspend" "$lock" "$logout" "$theme" | rofi_cmd
 }
 
 # Theme picker: same look, preset names instead of icons
@@ -53,12 +54,11 @@ case "$chosen" in
 "$suspend")
 	systemctl suspend
 	;;
+"$lock")
+	loginctl lock-session
+	;;
 "$logout")
-	if [[ -n $HYPRLAND_INSTANCE_SIGNATURE ]]; then
-		hyprctl dispatch 'hl.dsp.exit()'
-	else
-		bspc quit
-	fi
+	hyprctl dispatch 'hl.dsp.exit()'
 	;;
 "$theme")
 	chosen_theme="$(pick_theme)"

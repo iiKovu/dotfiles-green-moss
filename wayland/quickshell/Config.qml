@@ -21,7 +21,6 @@ Singleton {
     readonly property int hoverDelay: 240
     readonly property bool browserMedia: false
     readonly property bool showDate: false
-    readonly property bool showBattery: false
     readonly property bool reserveSpace: true
 
     // Bar
@@ -33,6 +32,10 @@ Singleton {
     readonly property bool showAppName: true
     readonly property bool showTray: true
 
+    // Machine
+    readonly property bool settings: machine.settings
+    readonly property bool overviewHint: machine.overviewHint
+
     // Launcher
     property alias favApps: opts.favApps
     property alias launches: opts.launches
@@ -42,6 +45,20 @@ Singleton {
     // Typography
     readonly property string fontUI: "Adwaita Sans"
     readonly property int clockSize: 20
+
+    FileView {
+        path: Quickshell.env("HOME") + "/.config/machine/quickshell.json"
+        blockLoading: true
+        printErrors: false
+        watchChanges: true
+        onFileChanged: reload()
+
+        JsonAdapter {
+            id: machine
+            property bool settings: false
+            property bool overviewHint: true
+        }
+    }
 
     property bool loaded: false
     function save() { if (root.loaded) saver.restart(); }

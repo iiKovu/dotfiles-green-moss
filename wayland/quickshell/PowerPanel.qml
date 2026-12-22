@@ -10,6 +10,7 @@ Item {
 
     readonly property var items: [
         { icon: "󰤄", label: "Suspend", cmd: "systemctl suspend",     danger: false },
+        { icon: "󰌾", label: "Lock",    cmd: "loginctl lock-session", danger: false },
         { icon: "󰗽", label: "Log out",     cmd: "hyprctl dispatch 'hl.dsp.exit()'", danger: false, confirm: true  },
         { icon: "󰜉", label: "Restart", cmd: "systemctl reboot",      danger: true,  confirm: true  },
         { icon: "󰐥", label: "Shut down",    cmd: "systemctl poweroff",    danger: true,  confirm: true  }

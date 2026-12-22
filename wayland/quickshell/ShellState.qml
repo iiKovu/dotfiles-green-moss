@@ -88,6 +88,7 @@ Singleton {
         : mode === "power" ? 430
         : mode === "calendar" ? 350
         : mode === "lights" ? 330
+        : mode === "settings" ? 720
         : mode === "notif" ? 430
         : mode === "toast" ? 330
         : mode === "ws" ? 220
@@ -133,6 +134,7 @@ Singleton {
         : mode === "power" ? 158
         : mode === "calendar" ? 320
         : mode === "lights" ? 158
+        : mode === "settings" ? 360
         : mode === "notif" ? 66
         : mode === "toast" ? 44
         : mode === "ws" ? 44
@@ -177,7 +179,7 @@ Singleton {
     readonly property real ovGap: 6
     readonly property real ovPad: 14
     readonly property real ovPadTop: 16
-    readonly property real ovFooterH: 24
+    readonly property real ovFooterH: Config.overviewHint ? 24 : 0
 
     readonly property var ovMon: {
         const ms = Hyprland.monitors ? Hyprland.monitors.values : [];
@@ -1339,6 +1341,138 @@ Singleton {
         target: root
         function onPanelChanged() {
             if (root.panel === "control" || root.panel === "lights") root.lightsRun(["status"]);
+        }
+    }
+
+    // Radios
+    property bool wifiOn: true
+    readonly property bool btOn: Bluetooth.defaultAdapter ? Bluetooth.defaultAdapter.enabled : false
+
+    function setWifi(on): void {
+        root.wifiOn = on;
+        radioProc.command = ["rfkill", on ? "unblock" : "block", "wifi"];
+        radioProc.running = true;
+    }
+    function setBt(on): void {
+        radioProc.command = ["sh", "-c", on
+            ? "rfkill unblock bluetooth && sleep 0.5 && bluetoothctl power on"
+            : "bluetoothctl power off; rfkill block bluetooth"];
+        radioProc.running = true;
+    }
+    Process {
+        id: radioProc
+        onExited: if (root.panel === "settings") root.btScan(true)
+    }
+
+    // Wi-Fi details
+    readonly property string wifiBin: root.home + "/.config/quickshell/scripts/wifi.sh"
+    property var wifiInfo: ({ state: "", ssid: "", ip: "", scanning: false, networks: [] })
+    property string wifiError: ""
+    readonly property bool wifiBusy: wifiAct.running
+
+    function wifiDo(args): void {
+        if (wifiAct.running) return;
+        root.wifiError = "";
+        wifiAct.command = [root.wifiBin].concat(args);
+        wifiAct.running = true;
+    }
+    function wifiPoll(): void { if (!wifiStat.running) wifiStat.running = true; }
+
+    Process {
+        id: wifiStat
+        command: [root.wifiBin, "status"]
+        stdout: SplitParser {
+            onRead: function (line) {
+                try { root.wifiInfo = JSON.parse(String(line)); } catch (e) {}
+            }
+        }
+    }
+    Process {
+        id: wifiAct
+        property string verb: ""
+        onCommandChanged: verb = command.length > 1 ? String(command[1]) : ""
+        onExited: function (code) {
+            if (code !== 0 && verb === "connect") root.wifiError = "Could not connect";
+            root.wifiPoll();
+        }
+    }
+    Timer {
+        interval: 3000; repeat: true; triggeredOnStart: true
+        running: root.panel === "settings" && root.wifiOn
+        onTriggered: root.wifiPoll()
+    }
+
+    // Captive portal
+    property string portalUrl: ""
+    property int portalTries: 0
+    function portalCheck(): void { if (!portalProc.running) portalProc.running = true; }
+    function portalOpen(): void { if (root.portalUrl !== "") Quickshell.execDetached(["xdg-open", root.portalUrl]); }
+
+    Process {
+        running: Config.settings
+        command: [root.wifiBin, "watch"]
+        stdout: SplitParser {
+            onRead: function (line) {
+                const l = String(line);
+                if (l.indexOf(" inet ") < 0) return;
+                if (l.indexOf("Deleted") === 0) { root.portalUrl = ""; portalRecheck.stop(); return; }
+                root.portalTries = 0;
+                portalDelay.restart();
+            }
+        }
+    }
+    Timer { id: portalDelay; interval: 2000; onTriggered: root.portalCheck() }
+    Timer { interval: 5000; running: Config.settings; onTriggered: root.portalCheck() }
+    Timer { id: portalRecheck; interval: 5000; repeat: true; onTriggered: root.portalCheck() }
+    Process {
+        id: portalProc
+        command: [root.wifiBin, "portal"]
+        stdout: SplitParser {
+            onRead: function (line) {
+                const l = String(line);
+                if (l.indexOf("portal ") === 0) {
+                    const first = root.portalUrl === "";
+                    root.portalUrl = l.slice(7);
+                    if (first) {
+                        root.portalOpen();
+                        Quickshell.execDetached(["notify-send", "Wi-Fi", "This network needs you to sign in. The page is open in your browser."]);
+                    }
+                    portalRecheck.start();
+                } else if (l === "online") {
+                    root.portalUrl = "";
+                    portalRecheck.stop();
+                } else if (root.portalTries++ < 4) {
+                    portalDelay.restart();
+                }
+            }
+        }
+    }
+
+    // Bluetooth discovery
+    function btScan(on): void {
+        const a = Bluetooth.defaultAdapter;
+        if (a && a.enabled && a.discovering !== on) a.discovering = on;
+    }
+    onBtOnChanged: root.btScan(root.panel === "settings")
+    Connections {
+        target: root
+        function onPanelChanged() {
+            const open = root.panel === "settings";
+            root.btScan(open);
+            if (open && root.wifiOn) root.wifiDo(["scan"]);
+            if (!open) root.wifiError = "";
+        }
+    }
+
+    // Wi-Fi radio state
+    Process {
+        running: Config.settings
+        command: ["rfkill", "event"]
+        stdout: SplitParser {
+            onRead: function (line) {
+                const m = String(line).match(/type (\d+) op (\d+) soft (\d+) hard (\d+)/);
+                if (m && m[1] === "1" && m[2] !== "1") root.wifiOn = m[3] === "0" && m[4] === "0";
+            }
         }
     }
 }

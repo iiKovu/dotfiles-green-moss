@@ -2,20 +2,17 @@
 -- Static env comes from /etc/environment (pam_env); only dynamic vars are set here.
 
 local preset = require("preset")
+local machine = require("machine")
 local scripts = os.getenv("HOME") .. "/Documents/scripts"
 
 ------------------
 ---- MONITORS ----
 ------------------
 
--- DRM names differ from xrandr: DisplayPort-1 = DP-2, DisplayPort-0 = DP-1, HDMI-A-0 = HDMI-A-1
-hl.monitor({ output = "DP-2",     mode = "2560x1440@170", position = "0x0",       scale = 1 })
-hl.monitor({ output = "DP-1",     mode = "1920x1080@144", position = "-1080x-480", scale = 1, transform = 3 })
-hl.monitor({ output = "HDMI-A-1", mode = "1920x1080@60",  position = "auto-up",   scale = 1 })
-hl.monitor({ output = "",         mode = "preferred",     position = "auto",      scale = 1 })
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 
--- Workspaces per monitor (workspaces.lua)
-for _, m in ipairs(require("workspaces")) do
+-- Workspaces per monitor
+for _, m in ipairs(machine.workspaces) do
     for i = m.first, m.last do
         hl.workspace_rule({ workspace = tostring(i), monitor = m.output, default = (i == m.first) })
     end
@@ -40,9 +37,9 @@ hl.on("hyprland.start", function()
     hl.exec_cmd(scripts .. "/wayland/bar.sh") -- the Quickshell notch (bar + notifications)
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
-    hl.exec_cmd("pgrep -x steam >/dev/null || steam -silent")
-    hl.exec_cmd("pgrep -x easyeffects >/dev/null || easyeffects --service-mode --hide-window")
     hl.exec_cmd("pgrep -x udiskie >/dev/null || udiskie --smart-tray")
+    hl.exec_cmd("pgrep -x hypridle >/dev/null || hypridle")
+    for _, cmd in ipairs(machine.autostart) do hl.exec_cmd(cmd) end
 end)
 
 -- Blocking, so it finishes before Hyprland exits; the user manager outlives the session
@@ -179,11 +176,19 @@ hl.window_rule({
     no_dim      = true,
 })
 
+-- No idle lock while fullscreen
+hl.window_rule({
+    name  = "fullscreen-inhibit",
+    match = { class = ".*" },
+    idle_inhibit = "fullscreen",
+})
+
 -- Craft apps scroll speed
 hl.window_rule({
     name  = "craft-scroll",
     match = { class = "^ai\\.storyteller\\..*" },
-    scroll_mouse = 1.3,
+    scroll_touchpad = 1.5,
+    scroll_mouse    = 1.3,
 })
 
 hl.window_rule({

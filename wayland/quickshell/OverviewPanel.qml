@@ -356,6 +356,7 @@ Item {
 
     // Footer
     Text {
+        visible: Config.overviewHint
         anchors {
             left: parent.left; right: parent.right
             bottom: parent.bottom; bottomMargin: 10

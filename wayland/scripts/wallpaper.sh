@@ -19,6 +19,8 @@ until hyprctl hyprpaper listactive >/dev/null 2>&1 || [ $i -ge 50 ]; do
 done
 
 # Monitors
-hyprctl hyprpaper wallpaper "DP-2, $WALLPAPER_CENTER, contain"
-hyprctl hyprpaper wallpaper "DP-1, $WALLPAPER_LEFT, cover"
-hyprctl hyprpaper wallpaper "HDMI-A-1, $WALLPAPER_UP, cover"
+if [ -f ~/.config/machine/wallpaper.sh ]; then
+    . ~/.config/machine/wallpaper.sh
+else
+    hyprctl hyprpaper wallpaper ", $WALLPAPER_CENTER, cover"
+fi

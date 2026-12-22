@@ -27,7 +27,7 @@ Scope {
     property bool shown: true
 
     readonly property int barNudge: 1
-    readonly property var panelesConTeclado: ["launcher", "power", "overview", "system", "calendar"]
+    readonly property var panelesConTeclado: ["launcher", "power", "overview", "system", "calendar", "settings"]
     readonly property bool pideTeclado: root.panelesConTeclado.indexOf(ShellState.panel) >= 0
 
     property bool grabArmed: false
@@ -359,7 +359,7 @@ Scope {
 
                     // Battery
                     BarItem {
-                        visible: Config.showBattery && ShellState.batt >= 0
+                        visible: ShellState.batt >= 0
                         icon: ShellState.battIcon
                         label: ShellState.batt + "%"
                         iconColor: ShellState.ac ? Colors.ok

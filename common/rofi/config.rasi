@@ -324,3 +324,6 @@ error-message {
     background-color:            @background-colour;
     text-color:                  @foreground-colour;
 }
+
+/*****----- Machine -----*****/
+?import "~/.config/machine/rofi.rasi"

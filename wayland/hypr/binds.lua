@@ -86,6 +86,8 @@ bind("XF86AudioMute",        exec("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),
 bind("XF86AudioPrev",        exec("playerctl -p spotify,%any previous"),   { locked = true })
 bind("XF86AudioPlay",        exec("playerctl -p spotify,%any play-pause"), { locked = true })
 bind("XF86AudioNext",        exec("playerctl -p spotify,%any next"),       { locked = true })
+bind("XF86MonBrightnessUp",   notch("bright up",   exec("brightnessctl set 5%+")), { locked = true, repeating = true })
+bind("XF86MonBrightnessDown", notch("bright down", exec("brightnessctl set 5%-")), { locked = true, repeating = true })
 
 -- Window management
 
@@ -205,7 +207,7 @@ bind("SUPER + SHIFT + c", function() cycle(true) end, { repeating = true })
 
 -- Prev/next workspace of this monitor
 local ranges = {}
-for _, m in ipairs(require("workspaces")) do ranges[m.output] = { m.first, m.last } end
+for _, m in ipairs(require("machine").workspaces) do ranges[m.output] = { m.first, m.last } end
 local function step(delta)
     local ws = hl.get_active_workspace()
     local r = ws and ws.monitor and ranges[ws.monitor.name]

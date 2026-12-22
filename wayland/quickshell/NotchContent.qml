@@ -505,4 +505,12 @@ Item {
         origin: 1
         LightsPanel { anchors.fill: parent }
     }
+
+    // Settings
+    NotchLayer {
+        anchors.fill: parent
+        active: root.mode === "settings"
+        origin: 1
+        SettingsPanel { anchors.fill: parent }
+    }
 }

@@ -109,13 +109,21 @@ Item {
                     }
                 }
 
+                // Wi-Fi and Bluetooth
                 Toggle {
-                    icon: Icons.grid; label: "Workspaces"; idx: 0
+                    visible: Config.settings
+                    icon: "󰒓"; label: "Settings"; idx: 0
+                    on: false
+                    panel: "settings"
+                }
+                Toggle {
+                    icon: Icons.grid; label: "Workspaces"; idx: Config.settings ? 1 : 0
                     on: false
                     panel: "overview"
                 }
                 // Notch or island
                 Toggle {
+                    visible: !Config.settings
                     icon: "󰍜"; label: "Island"; idx: 1
                     on: Config.island
                     onActivated: Config.notchStyle = Config.island ? "notch" : "island"
