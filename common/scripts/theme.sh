@@ -45,12 +45,7 @@ if [[ -f $ini ]]; then
     esac
 fi
 
-if pgrep -x bspwm >/dev/null; then
-    bspc config focused_border_color "$BORDER_FOCUSED"
-    bspc config normal_border_color "$BORDER_NORMAL"
-    "$HOME/Documents/scripts/x11/wallpaper.sh"
-    "$themes/../polybar/launch.sh" >/dev/null 2>&1 &
-elif pgrep -x Hyprland >/dev/null; then
+if pgrep -x Hyprland >/dev/null; then
     hyprctl reload >/dev/null # hypr/preset.lua re-reads the preset
     "$HOME/Documents/scripts/wayland/wallpaper.sh" >/dev/null
     "$HOME/Documents/scripts/wayland/bar.sh"

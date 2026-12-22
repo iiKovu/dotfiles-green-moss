@@ -72,7 +72,6 @@ bind("SUPER + n",             exec("notify-send 'Hey, this is a test' 'This is a
 bind("SUPER + period",        exec("rofimoji"))
 bind("SUPER + SHIFT + z",     exec("pkill -x waybar; pkill -x quickshell; " .. scripts .. "/wayland/bar.sh"))
 bind("SUPER + v",             exec("cliphist list | rofi -dmenu -p clipboard | cliphist decode | wl-copy"))
--- X11-only, kept in sxhkd: SUPER + p Misa assistant (bspc), CTRL + ALT + i fastclick (xdotool)
 
 -- Screenshots
 bind("SHIFT + Print", exec("grim \"" .. shots .. "/Fullscreen/$(date +%F_%H-%M-%S)_fullscreen.png\" && notify-send -a Screenshot -i accessories-screenshot 'Screenshot Taken' 'Fullscreen'"))
@@ -205,7 +204,8 @@ bind("SUPER + c",         function() cycle(false) end, { repeating = true })
 bind("SUPER + SHIFT + c", function() cycle(true) end, { repeating = true })
 
 -- Prev/next workspace of this monitor
-local ranges = { ["DP-2"] = { 1, 5 }, ["DP-1"] = { 6, 7 }, ["HDMI-A-1"] = { 8, 9 } }
+local ranges = {}
+for _, m in ipairs(require("workspaces")) do ranges[m.output] = { m.first, m.last } end
 local function step(delta)
     local ws = hl.get_active_workspace()
     local r = ws and ws.monitor and ranges[ws.monitor.name]

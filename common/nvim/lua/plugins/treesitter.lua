@@ -11,6 +11,8 @@ return {
 			"python",
 			"r",
 			"bash",
+			"fish",
+			"qmljs",
 			"java",
 			"sql",
 			"toml",

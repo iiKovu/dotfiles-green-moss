@@ -37,6 +37,7 @@ return {
 				python = { "ruff_organize_imports", "ruff_format" },
 				sh = { "shfmt" },
 				bash = { "shfmt" },
+				fish = { "fish_indent" },
 				sql = { "sqruff" },
 				mysql = { "sqruff" },
 				c = { "clang_format" },

@@ -14,10 +14,11 @@ hl.monitor({ output = "DP-1",     mode = "1920x1080@144", position = "-1080x-480
 hl.monitor({ output = "HDMI-A-1", mode = "1920x1080@60",  position = "auto-up",   scale = 1 })
 hl.monitor({ output = "",         mode = "preferred",     position = "auto",      scale = 1 })
 
--- Workspaces 1-5 primary, 6-7 left, 8-9 top (fall back to the focused monitor when absent)
-for i = 1, 9 do
-    local output = (i <= 5 and "DP-2") or (i <= 7 and "DP-1") or "HDMI-A-1"
-    hl.workspace_rule({ workspace = tostring(i), monitor = output, default = (i == 1 or i == 6 or i == 8) })
+-- Workspaces per monitor (workspaces.lua)
+for _, m in ipairs(require("workspaces")) do
+    for i = m.first, m.last do
+        hl.workspace_rule({ workspace = tostring(i), monitor = m.output, default = (i == m.first) })
+    end
 end
 
 -------------------

@@ -89,6 +89,12 @@ return {
 			},
 		},
 
+		-- Big files (over 5 MB)
+		bigfile = {
+			size = 5 * 1024 * 1024,
+			line_length = math.huge,
+		},
+
 		-- File explorer
 		explorer = {},
 

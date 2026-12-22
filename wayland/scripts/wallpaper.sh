@@ -18,7 +18,7 @@ until hyprctl hyprpaper listactive >/dev/null 2>&1 || [ $i -ge 50 ]; do
     i=$((i + 1))
 done
 
-# Same monitors as x11/wallpaper.sh, under their DRM names
+# Monitors
 hyprctl hyprpaper wallpaper "DP-2, $WALLPAPER_CENTER, contain"
 hyprctl hyprpaper wallpaper "DP-1, $WALLPAPER_LEFT, cover"
 hyprctl hyprpaper wallpaper "HDMI-A-1, $WALLPAPER_UP, cover"

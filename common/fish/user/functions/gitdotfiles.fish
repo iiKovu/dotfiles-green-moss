@@ -22,6 +22,10 @@ function gitdotfiles --description 'Pull, commit, and push dotfile updates'
 
     echo (set_color --bold blue)'── Sync-repos ──'(set_color normal)
     ~/Documents/scripts/common/sync-repos.sh
+    or begin
+        echo "Error: Dotfiles pushed, but some repos failed to sync"
+        return 1
+    end
 
     echo "Successfully synced dotfiles!"
 end

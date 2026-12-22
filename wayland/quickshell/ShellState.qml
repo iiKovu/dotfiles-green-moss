@@ -142,7 +142,32 @@ Singleton {
         : bandH
 
     // Overview
-    readonly property var ovRange: Config.wsRanges[focusedMon] || [1, 10]
+    readonly property var ovRange: wsRanges[focusedMon] || [1, 10]
+
+    property var wsRanges: ({})
+    Process {
+        id: wsRulesProc
+        command: ["hyprctl", "workspacerules", "-j"]
+        running: true
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const r = {};
+                try {
+                    for (const w of JSON.parse(text)) {
+                        const id = parseInt(w.workspaceString);
+                        if (!w.monitor || isNaN(id)) continue;
+                        const cur = r[w.monitor];
+                        r[w.monitor] = cur ? [Math.min(cur[0], id), Math.max(cur[1], id)] : [id, id];
+                    }
+                } catch (e) { return; }
+                root.wsRanges = r;
+            }
+        }
+    }
+    Connections {
+        target: Hyprland
+        function onRawEvent(ev) { if (ev.name === "configreloaded") wsRulesProc.running = true; }
+    }
     readonly property int ovFirst: ovRange[0]
     readonly property int ovCount: ovRange[1] - ovRange[0] + 1
     readonly property int ovCols: Math.min(ovCount, 5)

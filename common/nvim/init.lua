@@ -30,7 +30,10 @@ end
 map({ "n", "v" }, "<leader>y", '"+y', "Yank to system clipboard")
 
 -- Editing
-map("n", "<Esc>", "<cmd>nohlsearch<cr>", "Clear search highlights")
+map("n", "<Esc>", function()
+	vim.cmd("nohlsearch")
+	vim.api.nvim_buf_clear_namespace(0, vim.api.nvim_create_namespace("nvim.multicursor"), 0, -1)
+end, "Clear search highlights and multicursors")
 map("n", "<A-j>", "<cmd>m .+1<cr>==", "Move line down")
 map("n", "<A-k>", "<cmd>m .-2<cr>==", "Move line up")
 map("v", "<A-j>", ":m '>+1<cr>gv=gv", "Move selection down")
@@ -45,6 +48,16 @@ map("n", "<leader>fr", function() Snacks.picker.recent() end, "Find recent files
 map("n", "<leader>fw", function() Snacks.picker.grep_word() end, "Search word under cursor")
 map("n", "<leader>fk", function() Snacks.picker.keymaps() end, "Search keymaps")
 map("n", "<leader>fl", function() Snacks.picker.resume() end, "Resume last search")
+map("n", "<leader>fu", function() Snacks.picker.undo() end, "Search undo history")
+
+-- Git
+map("n", "<leader>gn", function() require("gitsigns").nav_hunk("next") end, "Next git hunk")
+map("n", "<leader>gN", function() require("gitsigns").nav_hunk("prev") end, "Previous git hunk")
+map("n", "<leader>gp", function() require("gitsigns").preview_hunk() end, "Preview git hunk")
+map("n", "<leader>gs", function() require("gitsigns").stage_hunk() end, "Stage git hunk")
+map("n", "<leader>gr", function() require("gitsigns").reset_hunk() end, "Reset git hunk")
+map("n", "<leader>gb", function() require("gitsigns").blame_line() end, "Git blame line")
+map("n", "<leader>gB", function() require("gitsigns").toggle_current_line_blame() end, "Toggle inline git blame")
 
 -- Sessions
 map("n", "<leader>ss", "<cmd>AutoSession search<cr>", "Search sessions")
@@ -62,6 +75,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		map("n", "<leader>cr", vim.lsp.buf.rename, "Rename symbol", buffer_opts)
 		map("n", "<leader>cs", function() Snacks.picker.lsp_symbols() end, "Document symbols", buffer_opts)
 		map("n", "<leader>cS", function() Snacks.picker.lsp_workspace_symbols() end, "Workspace symbols", buffer_opts)
+		map("n", "<leader>cf", function() Snacks.picker.lsp_references() end, "Find references", buffer_opts)
 	end,
 })
 
@@ -116,7 +130,7 @@ map("n", "<leader>dw", function() Snacks.picker.diagnostics() end, "Search works
 -- Buffers
 map("n", "<S-l>", "<cmd>bn<cr>", "Next buffer")
 map("n", "<S-h>", "<cmd>bp<cr>", "Previous buffer")
-map("n", "<leader>bd", "<cmd>bd<cr>", "Delete buffer")
+map("n", "<leader>bd", function() Snacks.bufdelete() end, "Delete buffer")
 
 -- Windows
 map("n", "<C-h>", "<C-w>h", "Focus left window")
